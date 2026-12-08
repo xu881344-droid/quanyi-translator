@@ -15,7 +15,7 @@
   <img alt="python" src="https://img.shields.io/badge/python-3.10%2B-3776AB">
   <img alt="ocr" src="https://img.shields.io/badge/OCR-RapidOCR%20本地-06B6D4">
   <img alt="license" src="https://img.shields.io/badge/license-MIT-22C55E">
-  <img alt="ci" src="https://github.com/xu881344-droid/quanyi-translator/actions/workflows/ci.yml/badge.svg">
+  <img alt="stars" src="https://img.shields.io/github/stars/xu881344-droid/quanyi-translator?style=flat">
 </p>
 
 <p align="center">
