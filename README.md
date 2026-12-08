@@ -19,7 +19,7 @@
 </p>
 
 <p align="center">
-  <img alt="version" src="https://img.shields.io/badge/version-v1.1.0-38BDF8">
+  <img alt="version" src="https://img.shields.io/badge/version-v1.1.1-38BDF8">
   <img alt="platform" src="https://img.shields.io/badge/platform-Windows%2010%20%2F%2011-0EA5E9">
   <img alt="python" src="https://img.shields.io/badge/python-3.10%2B-3776AB">
   <img alt="ocr" src="https://img.shields.io/badge/OCR-RapidOCR%20本地-06B6D4">
