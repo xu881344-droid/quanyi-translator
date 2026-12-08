@@ -1,6 +1,10 @@
 # 泉译 QuanYi · 全局截图翻译
 
 <p align="center">
+  <b>一泓清泉，译见世界。</b>
+</p>
+
+<p align="center">
   <b>英文名 / English name: SpringLingo</b>
 </p>
 

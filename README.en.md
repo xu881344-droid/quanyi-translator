@@ -1,6 +1,11 @@
 # SpringLingo · Global Screenshot Translator
 
 <p align="center">
+  <b>一泓清泉，译见世界。</b><br>
+  <sub>A clear spring, a world translated.</sub>
+</p>
+
+<p align="center">
   <img src="docs/screenshots/icon.png" width="112" alt="SpringLingo icon">
 </p>
 
