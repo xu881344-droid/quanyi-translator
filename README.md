@@ -1,6 +1,10 @@
 # 泉译 QuanYi · 全局截图翻译
 
 <p align="center">
+  <b>英文名 / English name: SpringLingo</b>
+</p>
+
+<p align="center">
   <a href="README.md">简体中文</a> ·
   <a href="README.en.md">English</a>
 </p>

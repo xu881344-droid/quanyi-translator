@@ -1,12 +1,12 @@
-# QuanYi · Global Screenshot Translator
+# SpringLingo · Global Screenshot Translator
 
 <p align="center">
-  <img src="docs/screenshots/icon.png" width="112" alt="QuanYi icon">
+  <img src="docs/screenshots/icon.png" width="112" alt="SpringLingo icon">
 </p>
 
 <p align="center">
   <b>Select text on screen, press Alt+Q, and translate it instantly.</b><br>
-  <sub>Windows desktop app · local OCR · 16 mainstream languages · four capture modes · voice input</sub>
+  <sub>泉译 (SpringLingo) · Windows desktop app · local OCR · 16 mainstream languages · four capture modes · voice input</sub>
 </p>
 
 <p align="center">
