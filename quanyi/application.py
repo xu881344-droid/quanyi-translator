@@ -25,6 +25,7 @@ from .paths import APP_DISPLAY_NAME, icon_path
 from .result_window import ResultWindow
 from .settings_window import SettingsWindow
 from .translate import TranslationService
+from .voice_window import VoiceWindow
 from .welcome import WelcomeWindow
 from .widgets import CardWindow
 
@@ -74,6 +75,7 @@ class QuanYiApplication(QObject):
         self._result: ResultWindow | None = None
         self._welcome: WelcomeWindow | None = None
         self._settings_window: SettingsWindow | None = None
+        self._voice_window: VoiceWindow | None = None
         self._overlay_session: CaptureSession | None = None
         self._capture_pending = False
         self._restore_result_after_cancel = False
@@ -142,6 +144,10 @@ class QuanYiApplication(QObject):
             self._mark_first_run_seen()
             QTimer.singleShot(300, self.translate_clipboard)
             return
+        if initial_action == "voice":
+            self._mark_first_run_seen()
+            QTimer.singleShot(300, self.open_voice)
+            return
         if autostart_launch:
             return
         if self.settings.first_run and self._hotkey_ok:
@@ -166,6 +172,11 @@ class QuanYiApplication(QObject):
         )
         self._clipboard_action.triggered.connect(self.translate_clipboard)
         menu.addAction(self._clipboard_action)
+        self._voice_action = QAction(
+            icons.make_icon("mic", "#E9EBF0"), "语音输入", menu
+        )
+        self._voice_action.triggered.connect(self.open_voice)
+        menu.addAction(self._voice_action)
         menu.addSeparator()
         self._settings_action = QAction(icons.make_icon("settings", "#E9EBF0"), "设置", menu)
         self._settings_action.triggered.connect(self.open_settings)
@@ -297,6 +308,8 @@ class QuanYiApplication(QObject):
             self.start_capture()
         elif command == "clipboard":
             self.translate_clipboard()
+        elif command == "voice":
+            self.open_voice()
         elif command == "settings":
             self.open_settings()
         elif command == "help":
@@ -336,6 +349,9 @@ class QuanYiApplication(QObject):
         self._stop_startup_popups()
         self._mark_first_run_seen()
         hide_delay = 0
+        if self._voice_window is not None and self._voice_window.isVisible():
+            self._voice_window.close()
+            hide_delay = 60
         if self._welcome is not None and self._welcome.isVisible():
             self._welcome.close()
             hide_delay = 60
@@ -411,6 +427,7 @@ class QuanYiApplication(QObject):
             result = ResultWindow(self._translation)
             result.settings_requested.connect(self.open_settings)
             result.capture_requested.connect(self.start_capture)
+            result.voice_requested.connect(self.open_voice)
             result.setWindowIcon(_app_icon())
             self._result = result
             self._update_hotkey_ui()
@@ -433,6 +450,60 @@ class QuanYiApplication(QObject):
         if not text or not text.strip():
             self._notify("剪贴板为空", "先复制一段文字，再从托盘选择“翻译剪贴板”。")
             return
+        result = self._ensure_result()
+        result.show_text(text, self.settings, anchor=None)
+
+    # ------------------------------------------------------------------ voice
+    def open_voice(self) -> None:
+        if self._shutting_down:
+            return
+        if self._settings_window is not None and self._settings_window.isVisible():
+            # Voice input is an explicit user action; close the settings dialog
+            # rather than silently ignoring the command behind it.
+            self._settings_window.close()
+        if self._overlay_session is not None or self._capture_pending:
+            QApplication.beep()
+            return
+        if self._voice_window is not None and self._voice_window.isVisible():
+            self._voice_window.raise_()
+            self._voice_window.activateWindow()
+            return
+        self._stop_startup_popups()
+        self._mark_first_run_seen()
+        if self._welcome is not None and self._welcome.isVisible():
+            self._welcome.close()
+        if self._voice_window is not None:
+            try:
+                self._voice_window.deleteLater()
+            except Exception:
+                pass
+            self._voice_window = None
+        window = VoiceWindow(self.settings.target_language)
+        window.translation_requested.connect(self._translate_voice_text)
+        window.closed.connect(self._on_voice_closed)
+        window.setWindowIcon(_app_icon())
+        self._voice_window = window
+        window.show_fade()
+        window.raise_()
+        window.activateWindow()
+
+    def _on_voice_closed(self) -> None:
+        window = self._voice_window
+        self._voice_window = None
+        if window is not None:
+            window.deleteLater()
+
+    def _translate_voice_text(self, text: str) -> None:
+        if not text.strip():
+            return
+        window = self._voice_window
+        self._voice_window = None
+        if window is not None:
+            try:
+                window.close()
+                window.deleteLater()
+            except Exception:
+                pass
         result = self._ensure_result()
         result.show_text(text, self.settings, anchor=None)
 

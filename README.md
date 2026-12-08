@@ -1,16 +1,25 @@
 # 泉译 QuanYi · 全局截图翻译
 
 <p align="center">
+  <a href="README.md">简体中文</a> ·
+  <a href="README.en.md">English</a>
+</p>
+
+<p align="center">
   <img src="docs/screenshots/icon.png" width="112" alt="泉译图标">
 </p>
 
 <p align="center">
   <b>选中屏幕上的文字，按 Alt+Q，立刻识别并翻译。</b><br>
-  <sub>Windows 全局截图翻译 · 本地高精度 OCR · 60+ 语言 · 四种选区</sub>
+  <sub>Windows 全局截图翻译 · 本地高精度 OCR · 16 种常用语言 · 四种选区 · 语音输入</sub>
 </p>
 
 <p align="center">
-  <img alt="version" src="https://img.shields.io/badge/version-v1.0.0-38BDF8">
+  <sub>QuanYi is a Windows screenshot translator with local OCR, 16 mainstream languages and voice input. <a href="README.en.md">Read in English →</a></sub>
+</p>
+
+<p align="center">
+  <img alt="version" src="https://img.shields.io/badge/version-v1.1.0-38BDF8">
   <img alt="platform" src="https://img.shields.io/badge/platform-Windows%2010%20%2F%2011-0EA5E9">
   <img alt="python" src="https://img.shields.io/badge/python-3.10%2B-3776AB">
   <img alt="ocr" src="https://img.shields.io/badge/OCR-RapidOCR%20本地-06B6D4">
@@ -45,8 +54,9 @@
   - **多边形** `P`：逐点勾出任意形状，双击或 Enter 完成。
 - **本地高精度 OCR**：内置 RapidOCR / PP-OCRv3，对中文、英文和常见符号的识别效果优先于 Windows 内置 OCR；多边形选区会先做轮廓遮罩。
 - **Windows OCR 兜底**：可切换到 Windows 内置 OCR，并选择系统已安装的识别语言包（日文、韩文、俄文等）。
-- **60+ 语言翻译**：Microsoft 翻译快速/质量双通道自动竞速，异常时回退 MyMemory；支持配置任意 OpenAI 兼容大模型接口。
-- **结果随手可用**：原文/译文复制、系统语音朗读、结果内直接切换源语言/目标语言、重新截图。
+- **16 种常用语言**：简体中文、繁體中文、英语、日语、韩语、法语、德语、西班牙语、葡萄牙语、俄语、意大利语、阿拉伯语、印地语、泰语、越南语、印度尼西亚语。Microsoft 翻译快速/质量双通道自动竞速，异常时回退 MyMemory；支持配置任意 OpenAI 兼容大模型接口。
+- **语音输入**：识别 Windows 语音后直接发起翻译，支持中文普通话和 English (US) 听写；不用截图，也不用复制文字。
+- **结果随手可用**：原文/译文复制、结果内直接切换源语言/目标语言、重新截图。
 - **桌面级细节**：托盘常驻、开机自启、单实例、剪贴板翻译、高 DPI 多显示器适配、天蓝/海蓝/湖蓝浅色界面。
 - **响应速度**：热键到覆盖层约 0.1 秒；常见截图从选区完成到译文出现约 1.3–2 秒（取决于网络）。
 
@@ -54,14 +64,14 @@
 
 ### 方式一：下载打包版（推荐）
 
-1. 打开 [Releases](https://github.com/xu881344-droid/quanyi-translator/releases/latest)，下载 `QuanYi-v1.0.0-win64.zip`；
+1. 打开 [Releases](https://github.com/xu881344-droid/quanyi-translator/releases/latest)，下载最新的 `QuanYi-*-win64.zip`；
 2. 解压到任意目录（例如 `D:\Apps\QuanYi`），双击 `QuanYi.exe`；
 3. 首次启动会展示欢迎页，之后程序留在系统托盘；
 4. 在任意窗口按 **Alt+Q** 开始截图。
 
 > 这是未签名的本地打包程序。如果 Windows SmartScreen 拦截，请选择「更多信息 → 仍要运行」。
 >
-> 解压后的目录约 380MB，包含 PySide6、RapidOCR 模型、ONNX Runtime 和 OpenCV，因此无需另外安装 Python。
+> 解压后的目录约 355MB，包含 PySide6、RapidOCR 模型、ONNX Runtime 和 OpenCV，因此无需另外安装 Python。
 
 ### 方式二：从源码运行
 
@@ -78,6 +88,7 @@ python app.py
 python app.py --capture      # 启动后立即截图
 python app.py --settings     # 打开设置
 python app.py --clipboard    # 翻译当前剪贴板
+python app.py --voice        # 打开语音输入
 python app.py --quit         # 退出正在运行的实例
 ```
 
@@ -96,11 +107,25 @@ python app.py --quit         # 退出正在运行的实例
 
 `Alt+Q` 被占用时，泉译会尝试备用快捷键并在托盘中提示；也可以在「设置 → 唤起与目标语言」中自行录制。出于兼容性考虑，设置界面会拒绝 `Win+...` 组合和已知的 Windows 系统保留快捷键。
 
+## 🎙 语音输入
+
+不想截图时，可以直接说话：
+
+- 托盘菜单 → **语音输入**；
+- 翻译结果窗右上角的麦克风按钮；
+- 或运行 `QuanYi.exe --voice`。
+
+在「识别语言」中选择中文普通话或 English (US)，点击「开始说话」，停顿一下会自动结束。识别结果可以修改，点击「翻译这段文字」即可生成译文。首次使用请在 Windows「设置 → 隐私和安全性 → 麦克风」中允许桌面应用访问麦克风。
+
+> 本程序只做语音识别，不会让电脑朗读或播放声音。
+
 ## 📸 界面
 
 | 欢迎页 | 设置 |
 | --- | --- |
 | <img src="docs/screenshots/welcome.png" width="420"> | <img src="docs/screenshots/settings.png" width="420"> |
+
+<img src="docs/screenshots/voice.png" width="560" alt="泉译语音输入">
 
 - 界面字体跟随当前 Windows 系统 UI 字体；
 - 颜色以天蓝为主，辅以海蓝、湖蓝；
@@ -141,7 +166,7 @@ powershell -ExecutionPolicy Bypass -File build.ps1
 - RapidOCR 的 ONNX 模型与配置文件；
 - ONNX Runtime、OpenCV、Shapely 等运行库；
 - `assets/icon.ico`、`assets/icon.png`；
-- Windows OCR 辅助脚本 `tools/win_ocr.ps1`。
+- Windows OCR / 语音识别辅助脚本 `tools/win_ocr.ps1`、`tools/speech_input.ps1`。
 
 打包采用 **onedir** 形式，启动速度比 onefile 快；发布时请将 `dist/QuanYi/` 整个目录压缩分发。
 
@@ -157,11 +182,13 @@ quanyi-translator/
 │   ├── translate.py           # Microsoft 双通道、MyMemory、LLM
 │   ├── result_window.py      # 翻译结果窗口
 │   ├── settings_window.py    # 设置页
+│   ├── voice_window.py       # 语音输入窗口
+│   ├── speech.py             # Windows 语音识别桥接
 │   ├── welcome.py            # 首次启动欢迎页
 │   ├── theme.py / widgets.py # 主题、卡片、平滑动效
 │   └── win32.py              # GDI 截图、显示器、窗口、热键
 ├── assets/                   # 应用图标
-├── tools/win_ocr.ps1         # Windows OCR 辅助脚本
+├── tools/                    # Windows OCR / 语音辅助脚本
 ├── docs/screenshots/         # README 截图
 ├── QuanYi.spec               # PyInstaller 配置
 ├── build.ps1                 # 一键打包
@@ -192,6 +219,12 @@ Windows 键组合中有大量系统保留项，容易和系统截图、贴靠、
 <summary>可以离线使用吗？</summary>
 
 OCR 和界面完全本地；翻译需要联网。可以只使用 Windows OCR 和本地模型，但译文仍需要在线翻译或你自建的大模型接口。
+</details>
+
+<details>
+<summary>语音输入没反应怎么办？</summary>
+
+先在 Windows「设置 → 隐私和安全性 → 麦克风」中确认允许桌面应用访问麦克风；语音识别还需要 Windows 当前语言的语音识别组件。泉译会列出本机可用的识别语言，默认优先中文普通话。当前版本只负责识别语音，不会让电脑朗读文字。
 </details>
 
 ## 🤝 参与贡献

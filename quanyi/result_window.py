@@ -14,7 +14,6 @@ from PySide6.QtCore import (
     QThreadPool,
     QTimer,
     Signal,
-    QLocale,
 )
 from PySide6.QtGui import (
     QColor,
@@ -44,9 +43,7 @@ from . import icons, theme
 from .config import HOTKEY_DEFAULT, Settings
 from .languages import (
     AUTO,
-    LANGUAGES,
-    Language,
-    get_language,
+    UI_LANGUAGES,
     language_for_ocr_tag,
     language_name,
     is_rtl,
@@ -60,10 +57,6 @@ from .widgets import CardWindow, DragBar, SmoothButton, Spinner, hline, make_lab
 log = logging.getLogger(__name__)
 
 WINDOW_WIDTH = 736
-try:
-    from PySide6.QtTextToSpeech import QTextToSpeech
-except Exception:  # pragma: no cover - optional Qt module
-    QTextToSpeech = None  # type: ignore[assignment]
 
 
 class _TaskSignals(QObject):
@@ -138,6 +131,7 @@ class _TranslateTask(QRunnable):
 class ResultWindow(CardWindow):
     settings_requested = Signal()
     capture_requested = Signal()
+    voice_requested = Signal()
 
     def __init__(
         self, translation_service: TranslationService, parent: QWidget | None = None
@@ -158,8 +152,6 @@ class ResultWindow(CardWindow):
         self._current_text = ""
         self._error_kind: str | None = None
         self._loading = False
-        self._tts = None
-        self._speaking = False
         self._build_ui()
         self._connect_shortcuts()
 
@@ -205,6 +197,9 @@ class ResultWindow(CardWindow):
         self.status_label.setMaximumWidth(255)
         chip_layout.addWidget(self.status_label)
         header_layout.addWidget(self.status_chip)
+        self.voice_button = self._icon_button("mic", "语音输入")
+        self.voice_button.clicked.connect(self.voice_requested.emit)
+        header_layout.addWidget(self.voice_button)
         self.settings_button = self._icon_button("settings", "设置")
         self.settings_button.clicked.connect(self.settings_requested.emit)
         header_layout.addWidget(self.settings_button)
@@ -293,15 +288,6 @@ class ResultWindow(CardWindow):
         self.copy_button.setCursor(Qt.CursorShape.PointingHandCursor)
         self.copy_button.clicked.connect(self._copy_translation)
         translation_header.addWidget(self.copy_button)
-        self.speak_button = SmoothButton("朗读", hover_alpha=26)
-        self.speak_button.setObjectName("ghostButton")
-        self.speak_button.setIcon(icons.make_icon("speaker", theme.SEA))
-        self.speak_button.setIconSize(QSize(15, 15))
-        self.speak_button.setCursor(Qt.CursorShape.PointingHandCursor)
-        self.speak_button.clicked.connect(self._toggle_speech)
-        if QTextToSpeech is None:
-            self.speak_button.hide()
-        translation_header.addWidget(self.speak_button)
         translation_layout.addLayout(translation_header)
         self.translation_browser = self._make_browser(
             font_size=16, color=theme.TEXT, min_height=62, max_height=300
@@ -342,7 +328,6 @@ class ResultWindow(CardWindow):
             f"<span style='color:{theme.MUTED}'>截图后会自动识别文字并翻译。</span>"
         )
         self.copy_button.setEnabled(False)
-        self.speak_button.setEnabled(False)
         self.copy_source_button.setEnabled(False)
         self._set_status("准备就绪")
         self._fit_browsers()
@@ -359,12 +344,12 @@ class ResultWindow(CardWindow):
     def _fill_source_combo(self) -> None:
         self.source_combo.clear()
         self.source_combo.addItem("自动检测", AUTO)
-        for language in LANGUAGES:
+        for language in UI_LANGUAGES:
             self.source_combo.addItem(language.name, language.code)
 
     def _fill_target_combo(self) -> None:
         self.target_combo.clear()
-        for language in LANGUAGES:
+        for language in UI_LANGUAGES:
             self.target_combo.addItem(language.name, language.code)
 
     @staticmethod
@@ -413,7 +398,6 @@ class ResultWindow(CardWindow):
     def _next_request(self) -> int:
         self._request_id += 1
         self._translate_id += 1
-        self._stop_speech()
         return self._request_id
 
     def prewarm_ocr(self) -> None:
@@ -523,7 +507,6 @@ class ResultWindow(CardWindow):
         self._loading = loading
         self.copy_button.setEnabled(bool(self._current_text) and not loading)
         self.copy_source_button.setEnabled(bool(self._current_text) and not loading)
-        self.speak_button.setEnabled(bool(self._current_text) and not loading and QTextToSpeech is not None)
         self.source_combo.setEnabled(not loading)
         self.target_combo.setEnabled(not loading)
         self.retry_button.setEnabled(not loading)
@@ -664,7 +647,6 @@ class ResultWindow(CardWindow):
         self._set_translation_placeholder("可以重新截图，或安装更多 Windows OCR 语言包后再试。")
         self.copy_button.setEnabled(False)
         self.copy_source_button.setEnabled(False)
-        self.speak_button.setEnabled(False)
         tips = message
         if "语言包" not in message:
             tips += " 提示：框选清晰、对比度高的文字效果更好。"
@@ -678,7 +660,6 @@ class ResultWindow(CardWindow):
         text = self._current_text.strip()
         if not text:
             return
-        self._stop_speech()
         self._translate_id += 1
         translate_id = self._translate_id
         source = self.source_combo.currentData() or AUTO
@@ -691,7 +672,6 @@ class ResultWindow(CardWindow):
         self.status_label.setText("正在翻译…")
         self._set_translation_placeholder("正在翻译…")
         self.copy_button.setEnabled(False)
-        self.speak_button.setEnabled(False)
         settings = self._settings.copy()
         task = _TranslateTask(self._service, text, source, target, settings)
         self._tasks.add(task)
@@ -738,7 +718,6 @@ class ResultWindow(CardWindow):
             detected_name = language_name(detected)
             self.source_meta.setText(f"自动检测 · {detected_name}")
         self.copy_button.setEnabled(True)
-        self.speak_button.setEnabled(QTextToSpeech is not None)
         self.copy_source_button.setEnabled(True)
         if result.unchanged:
             self.status_label.setText(f"{result.provider_label} · 原文已是目标语言")
@@ -756,7 +735,6 @@ class ResultWindow(CardWindow):
         self._set_translation_error("翻译没有完成。")
         self._show_error(message, "translation")
         self.copy_button.setEnabled(False)
-        self.speak_button.setEnabled(False)
         self._refresh_layout()
 
     def _retry(self) -> None:
@@ -769,76 +747,6 @@ class ResultWindow(CardWindow):
         elif self._error_kind == "translation" and self._current_text:
             self._hide_error()
             self._start_translation(self._request_id)
-
-    # ------------------------------------------------------------------ TTS
-    def _ensure_tts(self) -> bool:
-        if QTextToSpeech is None:
-            return False
-        if self._tts is not None:
-            return True
-        try:
-            self._tts = QTextToSpeech(self)
-        except Exception:
-            log.exception("failed to initialize text to speech")
-            self.speak_button.hide()
-            return False
-        try:
-            self._tts.stateChanged.connect(self._on_speech_state)
-            self._tts.errorOccurred.connect(self._on_speech_error)
-        except Exception:
-            log.debug("could not connect TTS signals", exc_info=True)
-        return True
-
-    def _on_speech_state(self, state) -> None:
-        try:
-            speaking = state == QTextToSpeech.State.Speaking
-        except Exception:
-            speaking = False
-        self._speaking = speaking
-        self.speak_button.setText("停止" if speaking else "朗读")
-        if not speaking:
-            self.spinner.stop()
-
-    def _on_speech_error(self, reason) -> None:
-        log.warning("speech error: %s", reason)
-        self.speak_button.setText("朗读")
-        self._speaking = False
-        self.status_label.setText("系统缺少该语言的语音，或朗读失败")
-
-    def _toggle_speech(self) -> None:
-        if not self._current_text or QTextToSpeech is None:
-            return
-        target = self.target_combo.currentData()
-        lang = get_language(target)
-        if not self._ensure_tts():
-            return
-        assert self._tts is not None
-        if self._tts.state() == QTextToSpeech.State.Speaking:
-            self._tts.stop()
-            self.speak_button.setText("朗读")
-            return
-        text = self.translation_browser.toPlainText().strip()
-        if not text:
-            return
-        try:
-            locale = QLocale(lang.tts_locale) if lang else QLocale()
-            self._tts.setLocale(locale)
-            self._tts.setRate(-0.05)
-            self._tts.say(text[:7000])
-            self.speak_button.setText("停止")
-        except Exception as exc:
-            log.warning("speech failed: %s", exc)
-            self.status_label.setText("朗读失败，系统可能缺少对应语音")
-
-    def _stop_speech(self) -> None:
-        if self._tts is not None:
-            try:
-                self._tts.stop()
-            except Exception:
-                pass
-        self._speaking = False
-        if hasattr(self, "speak_button"):
-            self.speak_button.setText("朗读")
 
     # --------------------------------------------------------------- copy
     def _copy_source(self) -> None:
@@ -948,7 +856,6 @@ class ResultWindow(CardWindow):
         self._request_id += 1
         self._translate_id += 1
         self.spinner.stop()
-        self._stop_speech()
         self.hide()
         event.ignore()
         self.closed.emit()

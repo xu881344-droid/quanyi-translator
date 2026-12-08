@@ -93,6 +93,11 @@ def make_icon(kind: str, color: str = "#E9EBF0", size: int = 64) -> QIcon:
         p.setPen(_pen(color, 3.4))
         p.drawRoundedRect(QRectF(21, 12, 27, 31), 4, 4)
         p.drawRoundedRect(QRectF(12, 22, 27, 31), 4, 4)
+    elif kind == "mic":
+        p.drawRoundedRect(QRectF(24, 10, 16, 28), 8, 8)
+        p.drawArc(QRectF(18, 25, 28, 23), 180 * 16, 180 * 16)
+        p.drawLine(QPointF(32, 48), QPointF(32, 54))
+        p.drawLine(QPointF(23, 54), QPointF(41, 54))
     elif kind == "speaker":
         path = QPainterPath()
         path.moveTo(12, 26)

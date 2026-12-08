@@ -23,7 +23,7 @@ from PySide6.QtWidgets import (
 from . import icons, theme, win32
 from .config import HOTKEY_DEFAULT, Settings
 from .hotkeys import hotkey_from_key_event
-from .languages import BY_CODE, LANGUAGES, language_for_ocr_tag, language_name
+from .languages import BY_CODE, UI_LANGUAGES, language_for_ocr_tag, language_name
 from .ocr import WINDOWS_AUTO, get_installed_ocr_languages, rapid_ocr_available
 from .widgets import CardWindow, DragBar, SmoothButton, make_label
 
@@ -230,10 +230,10 @@ class SettingsWindow(CardWindow):
         right.setSpacing(5)
         right.addWidget(self._small_label("默认译文语言"))
         self.target_combo = QComboBox()
-        for language in LANGUAGES:
+        for language in UI_LANGUAGES:
             self.target_combo.addItem(language.name, language.code)
         self.target_combo.setMinimumWidth(230)
-        self.target_combo.setMaxVisibleItems(18)
+        self.target_combo.setMaxVisibleItems(14)
         right.addWidget(self.target_combo)
         right.addWidget(
             make_label(
@@ -360,6 +360,8 @@ class SettingsWindow(CardWindow):
     def _load_settings(self) -> None:
         settings = self._settings
         index = self.target_combo.findData(settings.target_language)
+        if index < 0:
+            index = self.target_combo.findData("zh-Hans")
         if index >= 0:
             self.target_combo.setCurrentIndex(index)
         provider_index = self.provider_combo.findData(settings.provider)

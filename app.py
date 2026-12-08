@@ -27,6 +27,7 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
     parser.add_argument("--capture", action="store_true", help="启动后立即开始截图翻译")
     parser.add_argument("--settings", action="store_true", help="启动后打开设置")
     parser.add_argument("--clipboard", action="store_true", help="翻译当前剪贴板文字")
+    parser.add_argument("--voice", action="store_true", help="打开语音输入")
     parser.add_argument("--quit", action="store_true", help="退出正在运行的泉译")
     parser.add_argument("--autostart", action="store_true", help=argparse.SUPPRESS)
     parser.add_argument("--version", action="store_true", help="显示版本后退出")
@@ -73,6 +74,8 @@ def main(argv: list[str] | None = None) -> int:
         target = "settings"
     elif args.clipboard:
         target = "clipboard"
+    elif args.voice:
+        target = "voice"
     elif args.autostart:
         target = "quiet"
     else:
@@ -93,6 +96,8 @@ def main(argv: list[str] | None = None) -> int:
         initial_action = "settings"
     elif args.clipboard:
         initial_action = "clipboard"
+    elif args.voice:
+        initial_action = "voice"
 
     try:
         controller = QuanYiApplication(app, server)

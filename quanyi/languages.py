@@ -13,10 +13,6 @@ class Language:
     bing: str
     mymemory: str
 
-    @property
-    def tts_locale(self) -> str:
-        return self.mymemory.replace("-", "_")
-
 
 # Order matters: the list opens with the most commonly used languages.
 _RAW: list[tuple[str, str, str, str, str]] = [
@@ -94,6 +90,30 @@ LANGUAGES: tuple[Language, ...] = tuple(Language(*row) for row in _RAW)
 BY_CODE: dict[str, Language] = {lang.code: lang for lang in LANGUAGES}
 BY_BING: dict[str, Language] = {lang.bing: lang for lang in LANGUAGES}
 BY_MYMEMORY: dict[str, Language] = {lang.mymemory: lang for lang in LANGUAGES}
+
+# The full table is still needed for auto-detection, OCR tags and provider
+# code mappings, but a 68-item dropdown is not friendly.  The picker shows a
+# curated mainstream set; older configs outside this list are still preserved
+# by the UI fallback logic.
+UI_LANGUAGE_CODES: tuple[str, ...] = (
+    "zh-Hans",
+    "zh-Hant",
+    "en",
+    "ja",
+    "ko",
+    "fr",
+    "de",
+    "es",
+    "pt",
+    "ru",
+    "it",
+    "ar",
+    "hi",
+    "th",
+    "vi",
+    "id",
+)
+UI_LANGUAGES: tuple[Language, ...] = tuple(BY_CODE[code] for code in UI_LANGUAGE_CODES)
 
 DEFAULT_TARGET = "zh-Hans"
 
