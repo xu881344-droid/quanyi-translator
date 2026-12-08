@@ -174,6 +174,14 @@ powershell -ExecutionPolicy Bypass -File build.ps1
 
 打包采用 **onedir** 形式，启动速度比 onefile 快；发布时请将 `dist/QuanYi/` 整个目录压缩分发。
 
+如果要生成 Windows 安装程序（winget 使用）：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File build_installer.ps1
+```
+
+产物：`release/QuanYi-Setup-<version>.exe`。仓库里的 `winget/` 目录包含提交到 `microsoft/winget-pkgs` 的清单。
+
 ## 🧩 项目结构
 
 ```text
